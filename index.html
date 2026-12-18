@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iTunes Store project</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome para íconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        neon: {
+                            pink: '#ff1ef5',
+                            magenta: '#ff00dd',
+                            purple: '#9b00ff',
+                            dark: '#000000',
+                            card: '#08080a',
+                        }
+                    },
+                    boxShadow: {
+                        'neon': '0 0 22px rgba(255, 30, 245, 0.65)',
+                        'neon-strong': '0 0 40px rgba(255, 0, 221, 0.9), 0 0 80px rgba(255, 30, 245, 0.5)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        .hero-bg {
+            background: 
+                radial-gradient(circle at 50% 30%, rgba(255, 0, 221, 0.72) 0%, rgba(168, 0, 255, 0.42) 38%, rgba(0, 0, 0, 0.98) 82%),
+                linear-gradient(135deg, #4b005a 0%, #000000 48%, #5e0073 100%);
+            position: relative;
+        }
+        .hero-bg::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: 
+                repeating-linear-gradient(45deg, rgba(255, 30, 245, 0.08) 0px, rgba(255, 30, 245, 0.08) 2px, transparent 2px, transparent 10px),
+                radial-gradient(ellipse at 18% 82%, rgba(255, 0, 212, 0.48), transparent 52%),
+                radial-gradient(ellipse at 82% 18%, rgba(210, 0, 255, 0.45), transparent 52%);
+            pointer-events: none;
+        }
+        .apple-glow {
+            color: #ffe6ff;
+            filter: drop-shadow(0 0 12px #ff1ef5) drop-shadow(0 0 28px #ff00dd) drop-shadow(0 0 55px #ff1ef5);
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #000000;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #5a1266;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ff1ef5;
+        }
+        .glass-nav {
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+        .product-card {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            background-color: #050507;
+        }
+        .product-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255, 30, 245, 0.75);
+            box-shadow: 0 8px 30px -8px rgba(255, 30, 245, 0.4);
+        }
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.92); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        .animate-pop-in {
+            animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+    <!-- Modal de Bienvenida (se muestra al entrar a la web) -->
+    <div id="welcomeModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4">
+        <div class="animate-pop-in max-w-md w-full bg-[#0a0a0d] border border-fuchsia-500/50 rounded-3xl p-6 sm:p-8 text-center shadow-neon-strong relative overflow-hidden">
+            <div class="absolute -top-12 -right-12 w-32 h-32 bg-neon-pink/20 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="absolute -bottom-12 -left-12 w-32 h-32 bg-purple-600/20 rounded-full blur-2xl pointer-events-none"></div>
+
+            <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-fuchsia-500/20 border border-fuchsia-400/50 mb-4 shadow-neon">
+                <i class="fa-brands fa-apple text-5xl apple-glow"></i>
+            </div>
+
+            <h2 class="text-2xl sm:text-3xl font-black text-white mb-3 leading-tight">
+                Bievenido ah ITunes Store tu mejor opcion
+            </h2>
+            <p class="text-sm text-gray-300 mb-6">
+                Explora nuestro catálogo de productos y precios exclusivos para iOS.
+            </p>
+
+            <button id="closeWelcomeBtn" class="w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-neon-pink to-purple-600 hover:from-fuchsia-400 hover:to-purple-500 text-white font-bold text-base shadow-neon transition-all active:scale-95">
+                Entrar al Catálogo
+            </button>
+        </div>
+    </div>
+
+    <!-- Navbar fija -->
+    <header class="glass-nav sticky top-0 z-40 border-b border-white/10">
+        <div class="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between">
+            <a href="#" class="flex items-center gap-2 text-white hover:text-neon-pink transition-colors">
+                <div class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center border border-white/15">
+                    <i class="fa-brands fa-apple text-lg"></i>
+                </div>
+                <span class="font-bold text-base sm:text-lg tracking-tight hidden sm:inline">iTunes Store project</span>
+            </a>
+
+            <h1 class="font-extrabold text-lg sm:text-xl tracking-wide text-white">Catálogo</h1>
+
+            <div class="flex items-center gap-2">
+                <!-- Botón Carrito -->
+                <button id="openCartBtn" class="relative p-2.5 px-4 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 transition-all flex items-center gap-2" aria-label="Abrir carrito">
+                    <i class="fa-solid fa-cart-shopping text-white text-sm"></i>
+                    <span id="cartCount" class="bg-neon-pink text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center shadow-neon">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Sección Hero -->
+    <section class="hero-bg border-b border-fuchsia-500/40 overflow-hidden">
+        <div class="relative z-10 max-w-3xl mx-auto px-5 py-12 sm:py-16 text-center">
+            <!-- Logo Apple ultra brillante -->
+            <div class="inline-flex items-center justify-center w-24 h-24 sm:w-28 sm:h-28 rounded-full mb-4 bg-fuchsia-500/20 border border-fuchsia-300/60 shadow-neon-strong animate-pulse">
+                <i class="fa-brands fa-apple text-6xl sm:text-7xl apple-glow"></i>
+            </div>
+
+            <div class="flex items-center justify-center gap-2 mb-3 flex-wrap">
+                <h2 class="text-3xl sm:text-5xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-pink-200 via-neon-pink to-fuchsia-300 drop-shadow-[0_0_20px_rgba(255,30,245,0.9)]">
+                    iTunes Store project
+                </h2>
+                <span class="text-xs font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-neon-pink/30 border border-neon-pink/70 text-white shadow-neon">
+                    Solo iOS
+                </span>
+            </div>
+            <p class="text-white text-sm sm:text-base max-w-xl mx-auto leading-relaxed font-medium mb-4 drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)]">
+                Somos una empresa que se encarga del desarrollo de diversos software para tus videojuegos favoritos, haciendo uso de herramientas optimizadas exclusivamente para iOS.
+            </p>
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-neon-pink/25 border border-fuchsia-300/60 text-white text-xs sm:text-sm font-bold mb-7 shadow-neon">
+                <i class="fa-brands fa-apple text-base apple-glow"></i>
+                <span>Todos los productos son SOLO para iOS</span>
+            </div>
+
+            <!-- Botón CTA directo a WhatsApp y Catálogo -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <a href="https://wa.me/526863554923?text=Hola%2C%20me%20interesa%20informaci%C3%B3n%20sobre%20el%20cat%C3%A1logo%20de%20iTunes%20Store%20project" 
+                   target="_blank" rel="noopener noreferrer"
+                   class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-white font-bold shadow-lg shadow-emerald-900/40 transition-all active:scale-95">
+                    <i class="fa-brands fa-whatsapp text-xl"></i>
+                    <span>Escribir al WhatsApp</span>
+                </a>
+                <a href="#catalogo" 
+                   class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold transition-all">
+                    <span>Ver Catálogo</span>
+                    <i class="fa-solid fa-arrow-down text-sm"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección Catálogo -->
+    <main id="catalogo" class="flex-1 max-w-3xl w-full mx-auto px-4 py-8 sm:py-10">
+        <!-- Barra de título del catálogo -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+                <h3 class="text-xl font-bold text-white flex items-center gap-2">
+                    <span class="w-1.5 h-6 bg-neon-pink rounded-full inline-block shadow-neon"></span>
+                    Catálogo de Productos y Precios
+                </h3>
+                <p class="text-xs text-gray-400 mt-0.5">Toca en WhatsApp para comprar directo o usa + para armar tu pedido.</p>
+            </div>
+            <div class="flex items-center gap-2 overflow-x-auto pb-1">
+                <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold bg-neon-pink/20 border border-neon-pink/50 text-fuchsia-200 whitespace-nowrap">
+                    <i class="fa-brands fa-apple"></i>
+                    Solo iOS / iPhone
+                </span>
+            </div>
+        </div>
+
+        <!-- Lista de Productos -->
+        <div id="productList" class="space-y-4">
+            <!-- Los productos se renderizan dinámicamente con JavaScript -->
+        </div>
+
+        <!-- Aviso / Catálogo de Métodos de Pago (México y Cuenta Principal) -->
+        <section id="metodos-de-pago" class="mt-10 bg-neon-card border border-fuchsia-500/35 rounded-2xl p-6 sm:p-8 shadow-lg">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-neon-pink/15 border border-neon-pink/30 flex items-center justify-center text-neon-pink">
+                        <i class="fa-solid fa-wallet text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-white">Aviso Importante / Métodos de Pago</h3>
+                        <p class="text-xs text-gray-400">Información sobre compras y cuenta principal</p>
+                    </div>
+                </div>
+                <span class="self-start sm:self-center inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300">
+                    <span>🇲🇽</span>
+                    <span>Solo México actualmente</span>
+                </span>
+            </div>
+
+            <div class="bg-white/5 border border-white/10 rounded-xl p-4 sm:p-5 space-y-3 text-sm sm:text-base text-gray-200 leading-relaxed">
+                <p class="font-black text-white text-base sm:text-lg tracking-wide flex items-center gap-2">
+                    <span>🇲🇽</span>
+                    <span>INFORMACIÓN IMPORTANTE</span>
+                </p>
+                <p>Actualmente contamos únicamente con métodos de pago disponibles en <strong class="text-white">México</strong>.</p>
+                <p>📱 Nuestros productos y servicios están disponibles exclusivamente para dispositivos <strong class="text-fuchsia-300">iOS</strong>.</p>
+                <p>🤖 En cuanto a Android, tendremos productos disponibles más adelante, pero serán únicamente para dispositivos con <strong class="text-white">ROOT</strong>.</p>
+                <p>🚀 <strong class="text-neon-pink">¡PRÓXIMAMENTE!</strong> Estamos trabajando para convertir nuestro proyecto en una aplicación tipo <strong class="text-white">EXTERNAL</strong>, buscando ofrecer una mejor experiencia, mayor comodidad y nuevas funciones para nuestros usuarios.</p>
+                <p class="text-gray-300">Agradecemos mucho su comprensión, paciencia y preferencia. Seguimos trabajando para traerles novedades y mejoras.</p>
+                <p class="font-bold text-white">❤️ ¡Gracias por confiar en nosotros!</p>
+                <p class="text-right font-extrabold text-neon-pink tracking-wide pt-1">
+                    ATT: iTunes store
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/10 bg-black/60 py-8 mt-10">
+        <div class="max-w-3xl mx-auto px-4 text-center">
+            <div class="flex items-center justify-center gap-2 mb-2">
+                <i class="fa-brands fa-apple text-xl text-neon-pink"></i>
+                <span class="font-bold text-white text-lg">iTunes Store project</span>
+            </div>
+            <p class="text-xs text-gray-400">ATT: iTunes store &bull; Productos exclusivos para iOS</p>
+        </div>
+    </footer>
+
+    <!-- Drawer / Modal del Carrito -->
+    <div id="cartModal" class="fixed inset-0 z-50 hidden">
+        <div id="cartBackdrop" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
+        <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-[#0a0a0d] border-l border-fuchsia-500/30 shadow-2xl flex flex-col">
+            <!-- Header carrito -->
+            <div class="p-5 border-b border-white/10 flex items-center justify-between">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-cart-shopping text-neon-pink"></i>
+                    Tu Pedido
+                </h3>
+                <button id="closeCartBtn" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors" aria-label="Cerrar carrito">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Items carrito -->
+            <div id="cartItems" class="flex-1 overflow-y-auto p-5 space-y-3">
+                <!-- Se llena con JS -->
+            </div>
+
+            <!-- Footer carrito -->
+            <div class="p-5 border-t border-white/10 bg-black/60 space-y-4">
+                <div class="flex items-center justify-between text-base">
+                    <span class="text-gray-400 font-medium">Total estimado:</span>
+                    <span id="cartTotal" class="text-2xl font-black text-neon-pink">0 MX</span>
+                </div>
+                <button id="checkoutWhatsappBtn" class="w-full py-3.5 px-5 rounded-full bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-white font-bold flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95">
+                    <i class="fa-brands fa-whatsapp text-xl"></i>
+                    <span>Pedir por WhatsApp</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contenedor de Toast (Notificaciones sin usar alert) -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-fuchsia-600 text-white text-sm font-bold shadow-neon opacity-0 pointer-events-none transition-all duration-300">
+        Agregado al carrito
+    </div>
+
+    <script>
+        // Datos del catálogo basados en la imagen proporcionada
+        const products = [
+            {
+                id: 1,
+                name: 'Balas mágicas',
+                price: 400,
+                oldPrice: 800,
+                badge: 'OFERTA',
+                icon: 'fa-bullseye',
+                img: 'https://placehold.co/200x200/4b005a/ff1ef5?text=BALAS+MAGICAS'
+            },
+            {
+                id: 2,
+                name: 'Aim pata',
+                price: 600,
+                oldPrice: null,
+                badge: 'POPULAR',
+                icon: 'fa-crosshairs',
+                img: 'https://placehold.co/200x200/3a0047/ff1ef5?text=AIM+PATA'
+            },
+            {
+                id: 3,
+                name: 'Aimbot drag',
+                price: 400,
+                oldPrice: null,
+                badge: null,
+                icon: 'fa-wand-magic-sparkles',
+                img: 'https://placehold.co/200x200/2d0038/ff1ef5?text=AIMBOT+DRAG'
+            },
+            {
+                id: 4,
+                name: 'Aimbot cuello',
+                price: 570,
+                oldPrice: null,
+                badge: null,
+                icon: 'fa-shield-halved',
+                img: 'https://placehold.co/200x200/400050/ff1ef5?text=AIMBOT+CUELLO'
+            },
+            {
+                id: 5,
+                name: 'Aimbot pecho disimulado',
+                price: 400,
+                oldPrice: null,
+                badge: 'DISIMULADO',
+                icon: 'fa-user-shield',
+                img: 'https://placehold.co/200x200/2a0033/ff1ef5?text=AIMBOT+PECHO'
+            }
+        ];
+
+        const WHATSAPP_NUMBER = '526863554923';
+        let cart = [];
+
+        // Referencias DOM
+        const productListEl = document.getElementById('productList');
+        const cartCountEl = document.getElementById('cartCount');
+        const cartModal = document.getElementById('cartModal');
+        const cartItemsEl = document.getElementById('cartItems');
+        const cartTotalEl = document.getElementById('cartTotal');
+        const toastEl = document.getElementById('toast');
+        const welcomeModal = document.getElementById('welcomeModal');
+
+        // Cerrar modal de bienvenida
+        document.getElementById('closeWelcomeBtn').addEventListener('click', () => {
+            welcomeModal.classList.add('hidden');
+        });
+
+        // Mostrar toast
+        function showToast(message) {
+            toastEl.textContent = message;
+            toastEl.classList.remove('opacity-0', 'pointer-events-none');
+            toastEl.classList.add('opacity-100');
+            setTimeout(() => {
+                toastEl.classList.add('opacity-0', 'pointer-events-none');
+                toastEl.classList.remove('opacity-100');
+            }, 2000);
+        }
+
+        // Renderizar productos en el catálogo
+        function renderProducts() {
+            productListEl.innerHTML = products.map(product => `
+                <article class="product-card rounded-2xl border border-white/10 p-3.5 sm:p-4 flex items-center gap-4">
+                    <div class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden shrink-0 border border-fuchsia-500/40 bg-black">
+                        <img src="${product.img}" alt="${product.name}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/200x200/000000/ff1ef5?text=iOS'">
+                        <span class="absolute bottom-1 left-1 right-1 bg-black/80 text-[10px] font-extrabold text-center text-white rounded-md py-0.5 border border-white/10">
+                            ${product.price} MX
+                        </span>
+                    </div>
+
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap mb-1">
+                            <h4 class="text-base sm:text-lg font-extrabold text-white truncate">${product.name}</h4>
+                            ${product.badge ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-neon-pink/20 border border-neon-pink/50 text-fuchsia-200">${product.badge}</span>` : ''}
+                        </div>
+
+                        <div class="flex items-baseline gap-2 flex-wrap mb-2">
+                            <span class="text-lg sm:text-xl font-black text-neon-pink">${product.price} MX</span>
+                            ${product.oldPrice ? `<span class="text-xs sm:text-sm text-gray-400">(Antes <span class="line-through text-fuchsia-300/70">${product.oldPrice} MX</span>)</span>` : ''}
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <a href="https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Hola, me interesa comprar: ${product.name} (${product.price} MX) - iTunes Store project`)}"
+                               target="_blank" rel="noopener noreferrer"
+                               class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 transition-colors">
+                                <i class="fa-brands fa-whatsapp"></i>
+                                Comprar directo
+                            </a>
+                        </div>
+                    </div>
+
+                    <button onclick="addToCart(${product.id})"
+                            class="w-11 h-11 rounded-full bg-white/10 hover:bg-neon-pink text-white border border-white/20 hover:border-neon-pink flex items-center justify-center shrink-0 transition-all active:scale-90 shadow-md"
+                            aria-label="Agregar ${product.name} al carrito">
+                        <i class="fa-solid fa-plus text-lg"></i>
+                    </button>
+                </article>
+            `).join('');
+        }
+
+        // Agregar al carrito
+        window.addToCart = function(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const existing = cart.find(item => item.id === productId);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ ...product, qty: 1 });
+            }
+            updateCartUI();
+            showToast(`+${product.name} agregado`);
+        };
+
+        // Cambiar cantidad en el carrito
+        window.changeQty = function(productId, delta) {
+            const item = cart.find(i => i.id === productId);
+            if (!item) return;
+
+            item.qty += delta;
+            if (item.qty <= 0) {
+                cart = cart.filter(i => i.id !== productId);
+            }
+            updateCartUI();
+        };
+
+        // Actualizar UI del carrito
+        function updateCartUI() {
+            const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+            const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+
+            cartCountEl.textContent = totalItems;
+            cartTotalEl.textContent = `${totalPrice} MX`;
+
+            if (cart.length === 0) {
+                cartItemsEl.innerHTML = `
+                    <div class="text-center py-12 text-gray-500">
+                        <i class="fa-solid fa-basket-shopping text-4xl mb-3 opacity-40"></i>
+                        <p class="text-sm">Tu carrito está vacío.</p>
+                        <p class="text-xs mt-1">Toca el botón + en cualquier producto.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            cartItemsEl.innerHTML = cart.map(item => `
+                <div class="bg-white/5 border border-white/10 rounded-xl p-3 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <h5 class="font-bold text-white text-sm truncate">${item.name}</h5>
+                        <p class="text-xs text-neon-pink font-semibold">${item.price} MX c/u</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="changeQty(${item.id}, -1)" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs flex items-center justify-center">
+                            <i class="fa-solid fa-minus"></i>
+                        </button>
+                        <span class="w-5 text-center text-sm font-bold">${item.qty}</span>
+                        <button onclick="changeQty(${item.id}, 1)" class="w-7 h-7 rounded-full bg-white/10 hover:bg-neon-pink text-white text-xs flex items-center justify-center">
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Abrir / Cerrar carrito
+        document.getElementById('openCartBtn').addEventListener('click', () => {
+            cartModal.classList.remove('hidden');
+        });
+        document.getElementById('closeCartBtn').addEventListener('click', () => {
+            cartModal.classList.add('hidden');
+        });
+        document.getElementById('cartBackdrop').addEventListener('click', () => {
+            cartModal.classList.add('hidden');
+        });
+
+        // Enviar pedido por WhatsApp
+        document.getElementById('checkoutWhatsappBtn').addEventListener('click', () => {
+            if (cart.length === 0) {
+                showToast('Agrega al menos un producto');
+                return;
+            }
+            const lines = cart.map(i => `• ${i.name} x${i.qty} = ${i.price * i.qty} MX`).join('\n');
+            const total = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
+            const message = `Hola, quiero hacer este pedido en iTunes Store project:\n\n${lines}\n\nTotal: ${total} MX`;
+            window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
+        });
+
+        // Inicializar
+        renderProducts();
+        updateCartUI();
+    </script>
+    </body>
+</html>
+    
